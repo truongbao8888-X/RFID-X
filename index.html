@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RFID X</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --soft: #64748b;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --ok-bg: #ecfdf5;
+      --ok-bd: #10b981;
+      --ok-tx: #065f46;
+      --bad-bg: #fef2f2;
+      --bad-bd: #ef4444;
+      --bad-tx: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-bd: #f59e0b;
+      --warn-tx: #92400e;
+      --orange-bg: #fff7ed;
+      --orange-bd: #ea580c;
+      --orange-tx: #9a3412;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .hdr-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-2);
+      border-color: #94a3b8;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #0c3d68;
+    }
+
+    main {
+      padding: 18px 0 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drop-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .drop-row { grid-template-columns: 1fr; }
+    }
+
+    .dropzone {
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .dropzone.drag {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone.loaded {
+      border-style: solid;
+      border-color: var(--ok-bd);
+    }
+
+    .dz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dz-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--border-soft);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .pill.ok {
+      background: var(--ok-bg);
+      color: var(--ok-tx);
+    }
+
+    .dz-info {
+      border-top: 1px solid var(--border-soft);
+      padding-top: 8px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dz-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dz-line span:first-child { color: var(--soft); }
+    .dz-line span:last-child {
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sec-title {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sec-title h2 { margin: 0; font-size: 16px; font-weight: 800; }
+    .sec-title span { font-size: 12.5px; color: var(--soft); }
+
+    .sku-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .empty-box {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--soft);
+    }
+
+    .sku-row {
+      width: 100%;
+      text-align: left;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: 104px minmax(190px, 1.4fr) 136px minmax(140px, 1.1fr) 104px 86px;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease;
+    }
+
+    .sku-row:hover { transform: translateY(-1px); }
+
+    @media (max-width: 980px) {
+      .sku-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .sku-row.warn { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-tx); }
+    .sku-row.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); }
+    .sku-row.over-yellow { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-tx); }
+    .sku-row.over-orange { background: var(--orange-bg); border-color: var(--orange-bd); color: var(--orange-tx); }
+
+    .sku-name { font-size: 14.5px; font-weight: 900; white-space: nowrap; }
+    .sku-barcode { font-size: 12.5px; opacity: 0.94; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .req-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prog-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+      width: 100%;
+    }
+    .bar > i { display: block; height: 100%; }
+
+    .epc-line {
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #ffffff;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .status-pill.warn { background: #dc2626; }
+    .status-pill.ok { background: #059669; }
+    .status-pill.over-yellow { background: #d97706; }
+    .status-pill.over-orange { background: #ea580c; }
+
+    .detail-link {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: right;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-hd {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-hd h2 { margin: 0; font-size: 15px; font-weight: 800; }
+
+    .tbl-wrap { max-height: 300px; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 12px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    th { background: var(--surface-2); color: var(--soft); position: sticky; top: 0; }
+
+    .chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .chip.tid { background: #fef3c7; color: #92400e; }
+    .chip.out { background: #fee2e2; color: #991b1b; }
+    .chip.ok { background: #d1fae5; color: #065f46; }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 60;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(640px, 100vw);
+      height: 100%;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 32px rgba(15, 23, 42, 0.22);
+    }
+
+    .drawer-hd {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .drawer-hd h3 { margin: 0; font-size: 18px; font-weight: 900; }
+    .drawer-hd p { margin: 3px 0 0; font-size: 12.5px; color: var(--soft); }
+
+    .drawer-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+    .dk {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .dk .l { font-size: 11.5px; color: var(--soft); font-weight: 600; }
+    .dk .v { font-size: 20px; font-weight: 900; margin-top: 2px; }
+
+    .epc-list {
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      max-height: 220px;
+      overflow: auto;
+      background: var(--surface-2);
+    }
+
+    .epc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12px;
+    }
+    .epc-row:last-child { border-bottom: none; }
+
+    .msg-bar {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+
+    .msg {
+      background: var(--text);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+    }
+    .msg.ok { background: #059669; }
+    .msg.err { background: #dc2626; }
+  </style>
+</head>
+<body>
+  <div id="msgBar" class="msg-bar" aria-live="polite"></div>
+
+  <header>
+    <div class="wrap">
+      <div class="hdr">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <h1>RFID X</h1>
+        </div>
+        <div class="hdr-actions">
+          <button id="btnSample" type="button" class="btn-primary">Nạp dữ liệu mẫu</button>
+          <button id="btnExport" type="button" disabled>Xuất CSV báo cáo</button>
+          <button id="btnReset" type="button">Reset</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="drop-row" aria-label="Khu vực kéo thả file">
+      <div id="dzScan" class="dropzone" tabindex="0" role="button" aria-label="1. File Scan EPC">
+        <input id="fileScan" type="file" accept=".csv,.txt" hidden />
+        <div class="dz-top">
+          <h2 class="dz-title">1. File Scan EPC</h2>
+          <span id="pillScan" class="pill">Chưa tải</span>
+        </div>
+        <div class="dz-info">
+          <div class="dz-line"><span>Tên file:</span><span id="scanName">—</span></div>
+          <div class="dz-line"><span>Dòng đọc được:</span><span id="scanCount">0</span></div>
+        </div>
+      </div>
+
+      <div id="dzXml" class="dropzone" tabindex="0" role="button" aria-label="2. File GPM">
+        <input id="fileXml" type="file" accept=".xml" hidden />
+        <div class="dz-top">
+          <h2 class="dz-title">2. File GPM</h2>
+          <span id="pillXml" class="pill">Chưa tải</span>
+        </div>
+        <div class="dz-info">
+          <div class="dz-line"><span>Tên file:</span><span id="xmlName">—</span></div>
+          <div class="dz-line"><span>SKU / Yêu cầu:</span><span id="xmlSummary">0 SKU / 0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Kết quả theo SKU">
+      <div class="sec-title">
+        <h2>Kết quả theo SKU</h2>
+        <span>Bấm vào hàng SKU để mở Drawer chi tiết EPC &amp; dòng quét khớp</span>
+      </div>
+      <div id="skuList" class="sku-list">
+        <div class="empty-box">Chưa có dữ liệu GPM XML.</div>
+      </div>
+    </section>
+
+    <section id="alertSection" class="card" style="display:none" aria-label="Cảnh báo ngoài đơn và TID">
+      <div class="card-hd">
+        <h2>Cảnh báo ngoài đơn / TID</h2>
+        <span id="alertCount" class="pill">0</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Mã</th>
+              <th>Loại</th>
+              <th>Số lần</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="alertBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="backdrop" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="drawer">
+      <div class="drawer-hd">
+        <div>
+          <h3 id="dTitle">SKU</h3>
+          <p id="dSub">—</p>
+        </div>
+        <button id="btnCloseDrawer" type="button">Đóng</button>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-kpis">
+          <div class="dk"><div class="l">Yêu cầu</div><div id="dReq" class="v">0</div></div>
+          <div class="dk"><div class="l">Đã quét</div><div id="dScan" class="v">0</div></div>
+          <div class="dk"><div class="l">Chênh lệch</div><div id="dDiff" class="v">0</div></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong id="dEpcTitle" style="font-size:13.5px">Danh sách EPC trong XML</strong>
+          <button id="btnCopyMissing" type="button">Copy EPC thiếu</button>
+        </div>
+        <div id="dEpcList" class="epc-list"></div>
+
+        <div>
+          <strong id="dRowsTitle" style="font-size:13.5px;display:block;margin-bottom:6px">Các dòng quét khớp của SKU</strong>
+          <div class="tbl-wrap" style="max-height:240px;border:1px solid var(--border-soft);border-radius:10px">
+            <table>
+              <thead>
+                <tr>
+                  <th>Dòng</th>
+                  <th>Barcode</th>
+                  <th>EPC</th>
+                  <th>TID</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dRowsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const params = new URLSearchParams(window.location.search);
+      const state = {
+        mode: params.get('mode') === 'epc' ? 'epc' : 'barcode',
+        overColor: params.get('overColor') === 'orange' ? 'orange' : 'yellow',
+        goodOnly: params.get('goodOnly') === '1' || params.get('goodOnly') === 'true',
+        dedup: params.get('dedup') !== '0' && params.get('dedup') !== 'false',
+        filter: ['all', 'missing', 'ok', 'over'].includes(params.get('filter')) ? params.get('filter') : 'all',
+        scanName: '',
+        scanRows: [],
+        xmlName: '',
+        skus: [],
+        evaluation: null,
+        selectedSkuKey: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function esc(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showMsg(text, type) {
+        const el = document.createElement('div');
+        el.className = 'msg ' + (type || '');
+        el.textContent = text;
+        $('msgBar').appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2600);
+      }
+
+      function copyText(text, okMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showMsg(ok ? okMsg : 'Không thể sao chép', ok ? 'ok' : 'err');
+        } catch (err) {
+          showMsg('Lỗi sao chép: ' + err.message, 'err');
+        }
+      }
+
+      // Strip Excel formula wrappers like ="..." or ='...'
+      function stripExcelFormula(val) {
+        let s = String(val ?? '').replace(/^\uFEFF/, '').trim();
+        if (s.startsWith('=') && s.length >= 2) s = s.slice(1).trim();
+        if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+          s = s.slice(1, -1).trim();
+        }
+        return s;
+      }
+
+      function normalizeHex(val) {
+        let s = stripExcelFormula(val).toUpperCase().replace(/\s+/g, '');
+        if (s.startsWith('0X')) s = s.slice(2);
+        return s.replace(/[^0-9A-F]/g, '');
+      }
+
+      function normalizeBarcode(val) {
+        const s = stripExcelFormula(val);
+        if (!s) return '';
+        if (/^(length\s*mismatch|n\/a|null|undefined)$/i.test(s)) return '';
+        return s.replace(/\s+/g, '');
+      }
+
+      function parseRFC4180(text, delimiter) {
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+        const src = String(text || '').replace(/^\uFEFF/, '');
+
+        for (let i = 0; i < src.length; i++) {
+          const ch = src[i];
+          const next = src[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              cell += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cell += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delimiter) {
+            row.push(cell);
+            cell = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = '';
+          } else {
+            cell += ch;
+          }
+        }
+        if (cell.length > 0 || row.length > 0) {
+          row.push(cell);
+          rows.push(row);
+        }
+        return rows.filter((r) => r.some((c) => String(c).trim() !== ''));
+      }
+
+      function parseScanCsv(text, fileName) {
+        const firstLine = String(text || '').split(/\r?\n/)[0] || '';
+        const delim = firstLine.includes('\t') && !firstLine.includes(',') ? '\t' : ',';
+        const raw = parseRFC4180(text, delim);
+        if (!raw.length) throw new Error(`${fileName}: File rỗng.`);
+
+        const header = raw[0].map((h) => stripExcelFormula(h).toLowerCase());
+        const hasHeader = header.some((h) => ['epc', 'tid', 'barcode', 'status', 'no'].includes(h));
+        const body = hasHeader ? raw.slice(1) : raw;
+        const shifted9to10 = hasHeader && header.length === 9 && body.some((r) => r.length >= 10);
+
+        const rows = [];
+        body.forEach((cells, idx) => {
+          const work = cells.slice();
+          if (shifted9to10 && work.length > 9 && stripExcelFormula(work[work.length - 1]) === '') {
+            work.pop();
+          }
+
+          let epcRaw = '';
+          let tidRaw = '';
+          let barcodeRaw = '';
+          let scannedBarcodeRaw = '';
+          let statusRaw = '';
+
+          if (hasHeader) {
+            if (shifted9to10 || work.length >= 8) {
+              epcRaw = work[1] ?? '';
+              tidRaw = work[2] ?? '';
+              barcodeRaw = work[3] ?? '';
+              scannedBarcodeRaw = work[4] ?? '';
+              statusRaw = work[6] ?? '';
+            } else {
+              const iEpc = header.indexOf('epc');
+              const iTid = header.indexOf('tid');
+              const iBc = header.indexOf('barcode');
+              const iSc = header.indexOf('scannedbarcode');
+              const iSt = header.indexOf('status');
+              epcRaw = iEpc >= 0 ? work[iEpc] : '';
+              tidRaw = iTid >= 0 ? work[iTid] : '';
+              barcodeRaw = iBc >= 0 ? work[iBc] : '';
+              scannedBarcodeRaw = iSc >= 0 ? work[iSc] : '';
+              statusRaw = iSt >= 0 ? work[iSt] : '';
+            }
+          } else {
+            epcRaw = work[0] ?? '';
+            barcodeRaw = work[1] ?? '';
+            statusRaw = work[2] ?? 'Good';
+          }
+
+          const rawEpcText = stripExcelFormula(epcRaw);
+          const rawBcText = stripExcelFormula(barcodeRaw);
+          const isLengthMismatch = /length\s*mismatch/i.test(rawEpcText) || /length\s*mismatch/i.test(rawBcText);
+
+          let epc = normalizeHex(epcRaw);
+          let tid = normalizeHex(tidRaw);
+          const isTidOnly = (!epc || epc.startsWith('E280')) && !!tid;
+          if (epc && epc.startsWith('E280')) {
+            if (!tid) tid = epc;
+            epc = '';
+          }
+
+          const barcode = normalizeBarcode(barcodeRaw) || normalizeBarcode(scannedBarcodeRaw);
+          const status = stripExcelFormula(statusRaw) || (isTidOnly ? 'M730' : 'Good');
+
+          if (!epc && !tid && !barcode && !isLengthMismatch) return;
+
+          rows.push({
+            lineNo: idx + 1,
+            epc,
+            tid,
+            barcode,
+            status,
+            isLengthMismatch,
+            isTidOnly
+          });
+        });
+
+        state.scanName = fileName;
+        state.scanRows = rows;
+        return rows;
+      }
+
+      function parseGpmXml(text, fileName) {
+        const doc = new DOMParser().parseFromString(String(text || ''), 'application/xml');
+        if (doc.querySelector('parsererror')) throw new Error(`${fileName}: XML không hợp lệ.`);
+
+        const skuNodes = Array.from(doc.querySelectorAll('SkuLine'));
+        if (!skuNodes.length) throw new Error(`${fileName}: Không tìm thấy SkuLine.`);
+
+        const skus = skuNodes.map((node, idx) => {
+          const skuNumber = node.getAttribute('skuLineNumber') || String(idx + 1);
+          const barcode = normalizeBarcode(node.getAttribute('lookupKey') || '');
+          const required = parseInt(node.getAttribute('ProdQuantity') || '0', 10) || 0;
+          const epcs = Array.from(node.querySelectorAll('Tag > EPC, EPC'))
+            .map((el) => normalizeHex(el.textContent || ''))
+            .filter(Boolean);
+          return {
+            key: `${skuNumber}__${barcode}__${idx}`,
+            skuNumber,
+            barcode,
+            required,
+            epcs: Array.from(new Set(epcs))
+          };
+        });
+
+        state.xmlName = fileName;
+        state.skus = skus;
+        return skus;
+      }
+
+      function getActiveRows() {
+        let rows = state.scanRows.slice();
+        if (state.goodOnly) {
+          rows = rows.filter((r) => String(r.status).toLowerCase() === 'good');
+        }
+        if (state.dedup) {
+          const seen = new Set();
+          rows = rows.filter((r) => {
+            const key = r.epc || (r.isLengthMismatch ? `ERR_${r.lineNo}` : `ROW_${r.lineNo}`);
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
+        }
+        return rows;
+      }
+
+      function computeSkuMetrics(sku, matchedEpcSet, barcodeCounts) {
+        const required = Number(sku.required || 0);
+        const epcMatched = sku.epcs.filter((epc) => matchedEpcSet.has(epc)).length;
+        const barcodeMatched = Number(barcodeCounts[sku.barcode] || 0);
+
+        const scanned = state.mode === 'epc' ? epcMatched : barcodeMatched;
+        const diff = scanned - required;
+        const pct = required > 0 ? Math.min(100, Math.max(0, (scanned / required) * 100)) : 0;
+
+        // In barcode mode, if XML EPC overlap is 0 while barcode-synced scans > 0,
+        // display the barcode-synced count on the EPC line so it never contradicts the bar/badge.
+        const epcDisplay = state.mode === 'epc'
+          ? epcMatched
+          : (epcMatched > 0 ? epcMatched : scanned);
+
+        let statusClass = 'warn';
+        let badgeText = `Thiếu ${Math.abs(diff)}`;
+        if (diff === 0 && required > 0) {
+          statusClass = 'ok';
+          badgeText = 'Đủ';
+        } else if (diff > 0) {
+          statusClass = state.overColor === 'orange' ? 'over-orange' : 'over-yellow';
+          badgeText = `Dư +${diff}`;
+        }
+
+        return {
+          required,
+          scanned,
+          epcMatched,
+          epcDisplay,
+          barcodeMatched,
+          diff,
+          pct,
+          statusClass,
+          badgeText,
+          epcLabel: `EPC: ${epcDisplay}/${required}`,
+          epcTitle: `XML EPC overlap: ${epcMatched}/${sku.epcs.length} · Barcode scan: ${barcodeMatched}`
+        };
+      }
+
+      function evaluate() {
+        const activeRows = getActiveRows();
+        const matchedEpcSet = new Set(activeRows.map((r) => r.epc).filter(Boolean));
+        const barcodeCounts = {};
+        const skuByBarcode = new Map();
+        const xmlEpcSet = new Set();
+
+        state.skus.forEach((sku) => {
+          if (sku.barcode) skuByBarcode.set(sku.barcode, sku);
+          sku.epcs.forEach((epc) => xmlEpcSet.add(epc));
+        });
+
+        activeRows.forEach((r) => {
+          if (!r.isLengthMismatch && r.barcode && skuByBarcode.has(r.barcode)) {
+            barcodeCounts[r.barcode] = (barcodeCounts[r.barcode] || 0) + 1;
+          }
+        });
+
+        const skuRows = state.skus.map((sku) => {
+          const m = computeSkuMetrics(sku, matchedEpcSet, barcodeCounts);
+          const matchedScanRows = activeRows.filter((r) => {
+            if (r.isLengthMismatch) return false;
+            return state.mode === 'epc'
+              ? sku.epcs.includes(r.epc)
+              : (sku.barcode && r.barcode === sku.barcode);
+          });
+          return { sku, m, matchedScanRows };
+        });
+
+        const alerts = [];
+        activeRows.forEach((r) => {
+          const inBarcode = !!(r.barcode && skuByBarcode.has(r.barcode));
+          const inEpc = !!(r.epc && xmlEpcSet.has(r.epc));
+          if (r.isLengthMismatch) {
+            alerts.push({ code: 'Length Mismatch', kind: 'Lỗi đọc', cls: 'out', count: 1, status: r.status });
+          } else if (r.isTidOnly && !inEpc) {
+            alerts.push({ code: r.tid, kind: 'TID', cls: 'tid', count: 1, status: r.status });
+          } else if (!inBarcode && !inEpc) {
+            alerts.push({ code: r.barcode || r.epc || '—', kind: 'Ngoài đơn', cls: 'out', count: 1, status: r.status });
+          }
+        });
+
+        state.evaluation = { matchedEpcSet, skuRows, alerts };
+        return state.evaluation;
+      }
+
+      function render() {
+        $('scanName').textContent = state.scanName || '—';
+        $('scanCount').textContent = String(state.scanRows.length);
+        $('pillScan').textContent = state.scanRows.length ? 'Đã tải' : 'Chưa tải';
+        $('pillScan').classList.toggle('ok', state.scanRows.length > 0);
+        $('dzScan').classList.toggle('loaded', state.scanRows.length > 0);
+
+        const totalReq = state.skus.reduce((sum, s) => sum + s.required, 0);
+        $('xmlName').textContent = state.xmlName || '—';
+        $('xmlSummary').textContent = `${state.skus.length} SKU / ${totalReq}`;
+        $('pillXml').textContent = state.skus.length ? 'Đã tải' : 'Chưa tải';
+        $('pillXml').classList.toggle('ok', state.skus.length > 0);
+        $('dzXml').classList.toggle('loaded', state.skus.length > 0);
+
+        const { skuRows, alerts } = evaluate();
+        $('btnExport').disabled = skuRows.length === 0;
+
+        const filtered = skuRows.filter(({ m }) => {
+          if (state.filter === 'missing') return m.diff < 0;
+          if (state.filter === 'ok') return m.diff === 0 && m.required > 0;
+          if (state.filter === 'over') return m.diff > 0;
+          return true;
+        });
+
+        const listEl = $('skuList');
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty-box">Chưa có dữ liệu GPM XML.</div>';
+        } else {
+          listEl.innerHTML = filtered.map(({ sku, m }) => `
+            <button type="button" class="sku-row ${m.statusClass}" data-key="${esc(sku.key)}">
+              <div class="sku-name">SKU ${esc(sku.skuNumber)}</div>
+              <div class="sku-barcode">Barcode: <span class="mono">${esc(sku.barcode || '—')}</span></div>
+              <div><span class="req-pill">Yêu cầu: ${m.required}</span></div>
+              <div class="prog-wrap" title="${esc(m.epcTitle)}">
+                <div class="bar"><i style="width:${m.pct.toFixed(1)}%"></i></div>
+                <div class="epc-line">${esc(m.epcLabel)}</div>
+              </div>
+              <div class="status-pill ${m.statusClass}">${esc(m.badgeText)}</div>
+              <div class="detail-link">Chi tiết →</div>
+            </button>
+          `).join('');
+
+          listEl.querySelectorAll('.sku-row').forEach((row) => {
+            row.addEventListener('click', () => openDrawer(row.dataset.key));
+          });
+        }
+
+        if (alerts.length) {
+          $('alertSection').style.display = '';
+          $('alertCount').textContent = String(alerts.length);
+          $('alertBody').innerHTML = alerts.map((a, idx) => `
+            <tr>
+              <td>${idx + 1}</td>
+              <td class="mono">${esc(a.code)}</td>
+              <td><span class="chip ${a.cls}">${esc(a.kind)}</span></td>
+              <td>${a.count}</td>
+              <td>${esc(a.status)}</td>
+            </tr>
+          `).join('');
+        } else {
+          $('alertSection').style.display = 'none';
+        }
+      }
+
+      function openDrawer(key) {
+        const { matchedEpcSet, skuRows } = evaluate();
+        const item = skuRows.find((x) => x.sku.key === key);
+        if (!item) return;
+
+        const { sku, m, matchedScanRows } = item;
+        state.selectedSkuKey = key;
+
+        $('dTitle').textContent = `SKU ${sku.skuNumber}`;
+        $('dSub').textContent = `Barcode: ${sku.barcode || '—'}`;
+        $('dReq').textContent = String(m.required);
+        $('dScan').textContent = String(m.scanned);
+        $('dDiff').textContent = m.diff > 0 ? `+${m.diff}` : String(m.diff);
+
+        $('dEpcTitle').textContent = `Danh sách EPC trong XML (${m.epcMatched}/${sku.epcs.length})`;
+        const missingEpcs = sku.epcs.filter((e) => !matchedEpcSet.has(e));
+        $('dEpcList').innerHTML = sku.epcs.length
+          ? sku.epcs.map((epc) => {
+              const hit = matchedEpcSet.has(epc);
+              return `<div class="epc-row"><span class="mono">${esc(epc)}</span><span class="chip ${hit ? 'ok' : 'out'}">${hit ? 'Đã quét' : 'Chưa quét'}</span></div>`;
+            }).join('')
+          : '<div class="epc-row" style="color:var(--soft)">Không có EPC trong XML.</div>';
+
+        $('btnCopyMissing').onclick = () => {
+          if (!missingEpcs.length) return showMsg('Không có EPC thiếu', 'err');
+          copyText(missingEpcs.join('\n'), `Đã copy ${missingEpcs.length} EPC thiếu`);
+        };
+
+        $('dRowsTitle').textContent = `Các dòng quét khớp của SKU (${matchedScanRows.length})`;
+        $('dRowsBody').innerHTML = matchedScanRows.length
+          ? matchedScanRows.map((r, idx) => `
+              <tr>
+                <td>${idx + 1}</td>
+                <td class="mono">${esc(r.barcode || '—')}</td>
+                <td class="mono">${esc(r.epc || '—')}</td>
+                <td class="mono">${esc(r.tid || '—')}</td>
+                <td>${esc(r.status)}</td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="5" style="text-align:center;color:var(--soft);padding:14px">Chưa có dòng quét khớp.</td></tr>';
+
+        $('backdrop').classList.add('open');
+      }
+
+      function closeDrawer() {
+        $('backdrop').classList.remove('open');
+        state.selectedSkuKey = null;
+      }
+
+      function exportCsv() {
+        const { skuRows } = evaluate();
+        if (!skuRows.length) return;
+        const header = ['SKU', 'Barcode', 'YeuCau', 'DaQuet', 'EPC_HienThi', 'EPC_XML_Khop', 'ChenhLech', 'TrangThai'];
+        const lines = [header.join(',')];
+        skuRows.forEach(({ sku, m }) => {
+          lines.push([
+            `SKU ${sku.skuNumber}`,
+            sku.barcode,
+            m.required,
+            m.scanned,
+            m.epcDisplay,
+            m.epcMatched,
+            m.diff,
+            `"${m.badgeText}"`
+          ].join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'rfidx-report.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showMsg('Đã xuất CSV báo cáo', 'ok');
+      }
+
+      function loadSampleData() {
+        const sampleCsv = [
+          'No,EPC, TID, Barcode,ScannedBarcode, DateTime, Status, Chip Type, RBO',
+          '1,0x3034F87EAC285702CB417846,0xE2801191200086A25C4F0412,="4071339413089",="","12/21/2026 13:35:29",Good,M730,Puma,',
+          '2,0x3034F87EAC285702CB417847,0xE2801191200086A15C4F0412,="4071339413089",="","12/21/2026 13:35:29",Good,M730,Puma,',
+          '3,0x3034F87EAC285702CB417844,0xE2801191200086A45C4F0412,="4071339413089",="","12/21/2026 13:35:29",Good,M730,Puma,',
+          '4,0x3034F87EAC285702CB417849,0xE2801191200085AF5C4D0412,="4071339413089",="","12/21/2026 13:35:29",Good,M730,Puma,',
+          '5,0x3034F87EAC285702CB41784A,0xE2801191200085AE5C4D0412,="4071339413089",="","12/21/2026 13:35:30",Good,M730,Puma,',
+          '6,0x3034F87EAC285702CB417848,0xE2801191200086A05C4F0412,="4071339413089",="","12/21/2026 13:35:30",Good,M730,Puma,',
+          '7,0x3034F87EAC285702CB41784C,0xE2801191200085AC5C4D0412,="4071339413089",="","12/21/2026 13:35:30",Good,M730,Puma,',
+          '8,0x3034F87EAC285702CB41784B,0xE2801191200085AD5C4D0412,="4071339413089",="","12/21/2026 13:35:30",Good,M730,Puma,',
+          '9,0x3034F87EAC285702CB41784D,0xE2801191200085AB5C4D0412,="4071339413089",="","12/21/2026 13:35:30",Good,M730,Puma,',
+          '10,0x3034F87EAC285702CB417845,0xE2801191200086A35C4F0412,="4071339413089",="","12/21/2026 13:35:33",Good,M730,Puma,'
+        ].join('\n');
+
+        const makeEpcs = (prefix, count) => Array.from({ length: count }, (_, i) =>
+          `<Tag><EPC>${prefix}${(i + 1).toString(16).toUpperCase().padStart(4, '0')}</EPC></Tag>`
+        ).join('');
+
+        const sampleXml = `<?xml version="1.0" encoding="utf-8"?>
+          <GPM>
+            <SkuLine skuLineNumber="1" lookupKey="4071339413072" ProdQuantity="44">${makeEpcs('3034F87EAC285702CB41', 44)}</SkuLine>
+            <SkuLine skuLineNumber="2" lookupKey="4071339413126" ProdQuantity="44">${makeEpcs('3034F87EAC285702CB42', 44)}</SkuLine>
+            <SkuLine skuLineNumber="3" lookupKey="4071339413119" ProdQuantity="22">${makeEpcs('3034F87EAC285702CB43', 22)}</SkuLine>
+            <SkuLine skuLineNumber="4" lookupKey="4071339413089" ProdQuantity="22">${makeEpcs('3034F87EAC285702CB44', 22)}</SkuLine>
+          </GPM>`;
+
+        parseScanCsv(sampleCsv, '321.csv');
+        parseGpmXml(sampleXml, 'PUMA_sample.xml');
+        render();
+      }
+
+      function bindDrop(zone, input, onFile) {
+        zone.addEventListener('click', () => input.click());
+        zone.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            input.click();
+          }
+        });
+        zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zone.classList.remove('drag');
+          const file = e.dataTransfer?.files?.[0];
+          if (file) onFile(file);
+        });
+        input.addEventListener('change', () => {
+          const file = input.files?.[0];
+          if (file) onFile(file);
+          input.value = '';
+        });
+      }
+
+      bindDrop($('dzScan'), $('fileScan'), async (file) => {
+        try {
+          parseScanCsv(await file.text(), file.name);
+          render();
+          showMsg(`Đã tải ${file.name}`, 'ok');
+        } catch (err) {
+          showMsg(err.message, 'err');
+        }
+      });
+
+      bindDrop($('dzXml'), $('fileXml'), async (file) => {
+        try {
+          parseGpmXml(await file.text(), file.name);
+          render();
+          showMsg(`Đã tải ${file.name}`, 'ok');
+        } catch (err) {
+          showMsg(err.message, 'err');
+        }
+      });
+
+      $('btnSample').addEventListener('click', () => {
+        loadSampleData();
+        showMsg('Đã nạp dữ liệu mẫu', 'ok');
+      });
+
+      $('btnReset').addEventListener('click', () => {
+        state.scanName = '';
+        state.scanRows = [];
+        state.xmlName = '';
+        state.skus = [];
+        closeDrawer();
+        render();
+        showMsg('Đã reset', 'ok');
+      });
+
+      $('btnExport').addEventListener('click', exportCsv);
+      $('btnCloseDrawer').addEventListener('click', closeDrawer);
+      $('backdrop').addEventListener('click', (e) => {
+        if (e.target === $('backdrop')) closeDrawer();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDrawer();
+      });
+
+      window.RFIDX = {
+        setMode(m) { if (m === 'barcode' || m === 'epc') { state.mode = m; render(); } },
+        setOverColor(c) { if (c === 'yellow' || c === 'orange') { state.overColor = c; render(); } },
+        setGoodOnly(v) { state.goodOnly = Boolean(v); render(); },
+        setDedup(v) { state.dedup = Boolean(v); render(); },
+        setFilter(f) { if (['all', 'missing', 'ok', 'over'].includes(f)) { state.filter = f; render(); } },
+        getState: () => ({
+          mode: state.mode,
+          overColor: state.overColor,
+          goodOnly: state.goodOnly,
+          dedup: state.dedup,
+          filter: state.filter,
+          scanCount: state.scanRows.length,
+          skuCount: state.skus.length
+        })
+      };
+
+      loadSampleData();
+    })();
+  </script>
+</body>
+</html>
